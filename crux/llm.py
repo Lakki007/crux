@@ -13,7 +13,7 @@ import itertools, json, os, re, time
 import httpx
 
 URL = os.environ.get("CRUX_LLM_URL", "https://api.groq.com/openai/v1/chat/completions")
-MODELS = [m.strip() for m in os.environ.get("CRUX_MODELS", "openai/gpt-oss-120b,qwen/qwen3.6-27b").split(",") if m.strip()]
+MODELS = [m.strip() for m in os.environ.get("CRUX_MODELS", "openai/gpt-oss-120b,qwen/qwen3.8-27b").split(",") if m.strip()]
 
 
 class LLMError(RuntimeError):

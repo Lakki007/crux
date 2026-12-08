@@ -21,7 +21,7 @@ Optional environment variables:
 | Variable | Effect |
 |---|---|
 | `GROQ_API_KEY` | Turns on **LIVE** mode: versions are written by Groq models, and you can type any ticket |
-| `CRUX_MODELS` | Models to alternate between (default `openai/gpt-oss-120b,qwen/qwen3.6-27b`) |
+| `CRUX_MODELS` | Models to alternate between (default `openai/gpt-oss-120b,qwen/qwen3.8-27b`) |
 | `GITHUB_TOKEN`, `GITHUB_REPO=owner/name`, `GITHUB_BASE=main`, `GITHUB_APP_PATH=app.py` | Turns on **Open GitHub PR** |
 | `CRUX_RUNS_DIR` | Where runs are stored (default `./runs`) |
 | `CRUX_MAX_ACTIVE` | Maximum concurrent runs (default 2) |

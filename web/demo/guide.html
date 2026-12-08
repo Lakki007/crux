@@ -312,7 +312,7 @@
   <h2>The three jobs AI does in live mode</h2>
   <ol class="flow">
     <li><b>List possible open decisions</b>One request: "what does this ticket leave open that would change behaviour?" It returns at most 4 decisions with 2 or 3 options each. If this step fails, Crux carries on without the list.</li>
-    <li><b>Write the versions</b>By default 4 versions, alternating between two models (<code>openai/gpt-oss-120b</code> and <code>qwen/qwen3.6-27b</code>). Version A decides freely. The others are <b>seeded</b>: each is told to follow a different mix of options, so less obvious readings get built too. Code that breaks the contract gets one repair attempt, and is then quarantined.</li>
+    <li><b>Write the versions</b>By default 4 versions, alternating between two models (<code>openai/gpt-oss-120b</code> and <code>qwen/qwen3.8-27b</code>). Version A decides freely. The others are <b>seeded</b>: each is told to follow a different mix of options, so less obvious readings get built too. Code that breaks the contract gets one repair attempt, and is then quarantined.</li>
     <li><b>Triage likely bugs</b>Before a question reaches you, the AI checks whether any group clearly contradicts the ticket's own words. If so, that group is removed and logged as ELIMINATED BUG with the reason. When unsure, it must leave the choice to you. If every group looks wrong, the run ends as Regenerate.</li>
   </ol>
   <h2>What AI can't touch</h2>

@@ -13,7 +13,7 @@ import json, os, re, sys, time, urllib.request
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 TASKS = ["reset", "pagination", "usernames"]
-MODELS = os.environ.get("CRUX_MODELS", "openai/gpt-oss-120b,qwen/qwen3.6-27b").split(",")
+MODELS = os.environ.get("CRUX_MODELS", "openai/gpt-oss-120b,qwen/qwen3.8-27b").split(",")
 K = int(os.environ.get("CRUX_K", "4"))
 URL = "https://api.groq.com/openai/v1/chat/completions"
 KEY = os.environ.get("GROQ_API_KEY")
