@@ -57,7 +57,7 @@ Pick a service and a preset on the home page:
 1. Question 1: 4 requests for b@x.com over 11 minutes: block (A, D), send (B), or silently drop (C)?
 2. Question 2: one request for an unknown email: keep 404 (A) or answer 200 (D)?
 3. Confirmation nobody asked for: unknown emails also get rate-limited (404 → 429).
-4. 3 tests: pass 3/3 on A; B, C, D, E and `main` each fail at least 1.
+4. 3 tests: pass 3/3 on A; B, C, D and `main` each fail at least 1. E was quarantined for being random, so its score varies from run to run.
 
 **Precise ticket:** 0 questions. Note that the report's **Review** list still shows "unknown email 404 → 429":
 all three stand-ins made that change even though the ticket says unknown emails keep 404. Crux doesn't ask
@@ -67,8 +67,8 @@ about changes every version agrees on; it lists them for review, because agreeme
 
 | Check | Command | Result |
 |---|---|---|
-| Regression suite (10 tests) | `python3 -m pytest -q tests/test_crux.py` | 10 passed (~65 s) |
-| Full HTTP journey, 3 services | `python3 tests/drive.py reset vague` (also `usernames`, `pagination`) | All converged to the reference intent: reset 2 questions + 1 confirmation; usernames 1 question; pagination 1 question + 1 confirmation |
+| Regression suite (13 tests) | `python3 -m pytest -q tests/test_crux.py` | 13 passed (8 Dec, ~40 s on a Mac) |
+| Full HTTP journey, 3 services | `python3 tests/drive.py reset vague` (also `usernames`, `pagination`) | All converged to the reference intent: reset 2 questions + 1 confirmation; usernames 1 question; pagination 1 question + 3 confirmations (re-measured 8 Dec) |
 | Precise tickets | regression suite | 0 questions on all three services |
 | Intent matches no version | regression suite (`refs/limit5`) | REGENERATE, not a silent pick |
 | "Either is fine" | regression suite + HTTP | DEFAULTED, keeps today's behaviour |
@@ -144,6 +144,7 @@ server/app.py      FastAPI API + SSE + static UI
 web/               UI (Anton, Space Grotesk, Inter only; self-hosted)
 demo/tasks/        3 services: base, tickets, probe specs, stand-ins, reference intents
 demo/replays/      recorded run used by REPLAY
-tests/             regression suite, HTTP driver (simulated author), mock Groq
+web/demo/          demo mode: the guide at /demo-mode and the guided tour at /demo-mode/tour (real UI, recorded run)
+tests/             regression suite, HTTP driver (simulated author), mock Groq, demo-mode checks and recorder
 experiment/        H1/H2 experiment kit (unchanged from Phase 2B)
 ```

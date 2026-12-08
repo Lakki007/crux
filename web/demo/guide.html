@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crux demo mode</title>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/demo/demo.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2308090b'/%3E%3Cpath d='M9 7v18M23 7v18M9 16h14' stroke='%23f3ebc8' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23f5b941'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="top gd-top">
+  <a class="brand" href="/demo-mode" aria-label="Crux demo mode, start">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 7v18M23 7v18M9 16h14" stroke="#f3ebc8" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="16" r="3.5" fill="#f5b941"/></svg>CRUX</a>
+  <div class="right"><a class="btn small" href="/" target="_blank" rel="noopener">Open the real app</a></div>
+</header>
+<div class="gd">
+<nav class="gd-nav" aria-label="Chapters">
+  <button class="btn gd-menu" id="menu"><span></span><span>Chapters</span></button>
+  <div class="eyebrow">Demo mode</div>
+  <ol id="nav"></ol>
+</nav>
+<main class="ch" id="main" tabindex="-1" style="outline:none">
+
+<section data-ch="start">
+  <h1>Learn Crux from zero</h1>
+  <p class="lead">Crux is a coding agent that builds a change several different ways, finds where the results behave differently, and asks a person only about those differences.</p>
+  <p>This guide takes you from "what is a ticket?" to how the engine picks its questions. You don't need to know how to code for chapters 1 to 6. Chapters 7 to 10 go deeper, and explain the terms as they come up.</p>
+  <p class="gd-actions"><a class="btn primary" data-done href="/demo-mode/basics">Start with chapter 2</a> <a class="btn" href="/demo-mode/tour">Go straight to the tour</a></p>
+  <p id="resume"></p>
+  <h2>What's inside</h2>
+  <p>About an hour and a half in total. A tick appears beside each chapter when you move on from it; ticks are saved in this browser only.</p>
+  <div class="tocards" id="toc"></div>
+  <h2>If you only have 30 minutes</h2>
+  <p>Read <a href="/demo-mode/problem">The problem</a>, take the <a href="/demo-mode/tour">Guided tour</a>, then read <a href="/demo-mode/limits">Limits and what's proven</a>. That covers why Crux exists, how it looks, and what you can safely say about it.</p>
+</section>
+
+<section data-ch="basics" hidden>
+  <h1>Words you need</h1>
+  <p class="lead">Everything else in this guide uses these words. If you already write software, skip to chapter 3.</p>
+  <h2>Programs that answer requests</h2>
+  <p>A <b>service</b> is a program that waits for requests and answers them. When you press "Forgot password" on a website, your browser sends a <b>request</b> to a service, and the service sends back a <b>response</b>.</p>
+  <p>A request has a method and a path, like <code>POST /auth/reset</code>. Read it as "do the password-reset action". <code>GET</code> means "show me something"; <code>POST</code> means "do something". The path is also called an <b>endpoint</b>.</p>
+  <p>A response starts with a <b>status code</b>. You'll meet these:</p>
+  <div class="scroll"><table><thead><tr><th>Code</th><th>Meaning</th><th>In plain words</th></tr></thead><tbody>
+    <tr><td>200</td><td>OK</td><td>Done.</td></tr>
+    <tr><td>201</td><td>Created</td><td>Done, and something new was made, such as an account.</td></tr>
+    <tr><td>401</td><td>Unauthorized</td><td>Wrong username or password.</td></tr>
+    <tr><td>404</td><td>Not found</td><td>No such thing here.</td></tr>
+    <tr><td>409</td><td>Conflict</td><td>That name is taken.</td></tr>
+    <tr><td>422</td><td>Validation error</td><td>Your request makes no sense, such as page "x".</td></tr>
+    <tr><td>429</td><td>Too many requests</td><td>Slow down. You've hit a limit.</td></tr>
+  </tbody></table></div>
+  <p>A <b>side effect</b> is anything the service does besides answering, such as sending an email. Two versions can give the same answer and still differ, because one sent the email and the other didn't. Crux checks both.</p>
+  <p>An <b>IP address</b> is roughly which computer or network a request came from. <b>Rate limiting</b> means allowing only so many requests in a period of time.</p>
+  <h2>How a change gets made</h2>
+  <ul>
+    <li><b>Ticket</b>: a short written request for a change. Its writer is the <b>author</b>.</li>
+    <li><b>main</b>: the official current code. Crux also calls it <b>today's code</b>.</li>
+    <li><b>Diff</b> or <b>patch</b>: the exact lines added and removed.</li>
+    <li><b>Pull request (PR)</b>: a proposal to put a patch into main, with a description, for someone to review.</li>
+    <li><b>Test</b>: a small program that checks another program. "Send 4 requests; the 4th must get 429." It passes or fails.</li>
+  </ul>
+  <h2>The AI part</h2>
+  <ul>
+    <li><b>LLM</b>: a large language model, the kind of AI behind chat assistants. It writes text, including code.</li>
+    <li><b>Coding agent</b>: a tool that uses an LLM to turn a ticket into a code change by itself.</li>
+    <li><b>API key</b>: a password that lets our server use someone else's service. Crux uses one for <b>Groq</b>, a company that runs AI models quickly.</li>
+  </ul>
+  <h2>Crux's own words</h2>
+  <div class="scroll"><table><thead><tr><th>Word</th><th>Meaning</th></tr></thead><tbody>
+    <tr><td>Version</td><td>One complete implementation of the ticket. Shown as a letter: A, B, C… The code calls it a candidate.</td></tr>
+    <tr><td>Probe</td><td>A short sequence of requests, with waiting times, sent to every version.</td></tr>
+    <tr><td>Diverge</td><td>Behave differently on the same probe.</td></tr>
+    <tr><td>Group</td><td>Versions that did the same thing in one situation.</td></tr>
+    <tr><td>Witness</td><td>The shortest sequence of requests Crux found that shows a disagreement. The evidence on a card.</td></tr>
+    <tr><td>Alive / ruled out</td><td>Still possible, or removed by one of your answers.</td></tr>
+    <tr><td>Quarantined</td><td>Left out because it crashes or disagrees with itself.</td></tr>
+    <tr><td>Converged</td><td>Finished: one behaviour is left and the author settled every change the versions disagreed on.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section data-ch="problem" hidden>
+  <h1>The problem</h1>
+  <p class="lead">A ticket never says everything. Something has to fill the gaps, and today's coding agents fill them without telling you.</p>
+  <h2>One ordinary ticket</h2>
+  <div class="ticketbox">Add rate limiting to password reset so attackers can't spam reset emails.</div>
+  <p>Any developer would say they understand this. But the code has to do <i>something</i> in each of these cases, and the ticket doesn't say what:</p>
+  <div class="scroll"><table><thead><tr><th>The ticket doesn't say…</th><th>One reading</th><th>Another reading</th></tr></thead><tbody>
+    <tr><td>Who is limited?</td><td>Each email address. An attacker can't flood one person.</td><td>Each IP address. An attacker who changes IP can continue.</td></tr>
+    <tr><td>What happens at the limit?</td><td>Show "too many requests".</td><td>Say "sent" but send nothing, so the attacker learns nothing.</td></tr>
+    <tr><td>And unknown emails?</td><td>Keep answering "no such user".</td><td>Answer "sent", so strangers can't find out who has an account.</td></tr>
+  </tbody></table></div>
+  <p>None of these is a bug. They're choices about the product, and they belong to the person who wrote the ticket.</p>
+  <h2>What a coding agent does with it</h2>
+  <p>It picks one answer to each question, writes good-looking code, and writes tests that check <i>its own</i> choices. The tests pass. The reviewer sees tidy code and approves. The choices surface later, when a real user is blocked or an attacker isn't.</p>
+  <div class="say"><p><b>Passing tests doesn't mean "does what was meant".</b> A study presented at ICSE 2026 (PatchDiff) looked at AI patches that had passed the tests of a well-known benchmark, SWE-bench. 29.6% of them behaved differently from the fix the real developers had written.</p></div>
+  <h2>Why the usual answers don't fix it</h2>
+  <div class="scroll"><table><thead><tr><th>Idea</th><th>Why it isn't enough</th></tr></thead><tbody>
+    <tr><td>Write more tests</td><td>A test only checks a decision somebody already thought of.</td></tr>
+    <tr><td>Review the code</td><td>Reviewers judge whether the code is good. The silent choice is one innocent-looking line, like <code>k = email</code>.</td></tr>
+    <tr><td>Write better tickets</td><td>People don't know which details matter until they see them go wrong.</td></tr>
+    <tr><td>Have the AI ask first</td><td>It guesses what might be unclear from the wording. It can ask about things that change nothing, and miss the one that matters.</td></tr>
+  </tbody></table></div>
+  <h2>The hackathon's problem statement</h2>
+  <p>We're in the Agentic AI track of AGENTIC X 2.0. The statement is <b>"Autonomous AI Agents for Intelligent Real-World Decision-Making"</b>.</p>
+  <p>Our reading: an agent that makes good decisions must also know <i>which decisions aren't its to make</i>. Crux settles on its own everything that running the code can settle, and hands a person only what's left. We call this <b>calibrated autonomy</b>. The real-world decision Crux makes is <b>who should decide</b>.</p>
+</section>
+
+<section data-ch="solution" hidden>
+  <h1>Our solution</h1>
+  <p class="lead">Don't ask an AI what is unclear. Build the change several times and see where the results come out different.</p>
+  <h2>The idea in everyday terms</h2>
+  <p>Give four cooks the note "make the soup a bit spicier". If all four soups taste the same, the note was clear enough. If two used chilli and two used pepper, you've found exactly what the note left open, and you can taste both before choosing.</p>
+  <p>Crux does this with code. <b>Disagreement between versions is the signal that the ticket is unclear</b>, and running them gives real results to choose between.</p>
+  <h2>What happens, step by step</h2>
+  <ol class="flow">
+    <li><b>List what might be open</b>In live mode, an AI reads the ticket and suggests decisions it leaves open. These are only suggestions.</li>
+    <li><b>Fork into several versions</b>Several complete versions are written, pushed towards different answers. One is always left free to decide for itself.</li>
+    <li><b>Probe them all</b>About 250 short request sequences run on every version and on today's code: repeated requests, long waits, and values around any number in the ticket.</li>
+    <li><b>Ignore the noise</b>Everything runs twice. Fields that are random every time are ignored. Versions that contradict themselves, or crash, are quarantined.</li>
+    <li><b>Find where they split</b>Crux finds the first request in each probe where versions do different things, and groups the versions by what they did.</li>
+    <li><b>Remove obvious bugs</b>In live mode, if a group clearly contradicts the ticket's own words, it's removed and logged without bothering you.</li>
+    <li><b>Ask one concrete question</b>You see the exact requests, what happens today, and what each group did. Your answer rules versions out. Repeat until they all behave the same.</li>
+    <li><b>Check for surprises</b>The surviving version is compared with today's code. Any change that the versions disagreed on and nobody decided must be confirmed by you.</li>
+    <li><b>Freeze and deliver</b>Your answers become tests. You get a package with the patch, the tests, a log of every decision, and a list of every behaviour change the probes found.</li>
+  </ol>
+  <h2>The same steps on our ticket</h2>
+  <p>This is what the password-reset example really does, and what you'll see in the tour.</p>
+  <div class="scroll"><table><thead><tr><th>Moment</th><th>What happens</th><th>Versions left</th></tr></thead><tbody>
+    <tr><td>Start</td><td>Five versions, A to E.</td><td>A B C D E</td></tr>
+    <tr><td>After probing</td><td>E gives different answers to the same requests, so it's quarantined.</td><td>A B C D</td></tr>
+    <tr><td>Question 1</td><td>Four requests for one account, the last from a new IP. Block, send, or silently drop? <b>Author: block.</b></td><td>A D</td></tr>
+    <tr><td>Question 2</td><td>One request for an unknown email. Keep 404, or answer "sent"? <b>Author: keep 404.</b></td><td>A</td></tr>
+    <tr><td>Confirmation</td><td>After 3 tries, an unknown email now gets 429 instead of 404. Nobody decided that. <b>Author: keep it.</b></td><td>A</td></tr>
+    <tr><td>Tests</td><td>3 tests. A passes all of them; B, C, D and today's code each fail at least one.</td><td>A</td></tr>
+  </tbody></table></div>
+  <p>The probes found differences on 204 of 250 sequences. The author made <b>three clicks</b>.</p>
+  <h2>Two rules that make it trustworthy</h2>
+  <p><b>The convergence rule.</b> Having one version left isn't enough to finish. Every change against today's code that the versions disagreed on must have been decided, defaulted or confirmed by the author.</p>
+  <p><b>Agreement is not proof.</b> If all versions make the same change, Crux doesn't ask, because it has no disagreement to show you. It lists the change under <b>Review</b> instead, so it isn't hidden.</p>
+  <div class="say"><p><b>The one sentence to remember:</b> other coding agents guess; Crux asks only what the code can't decide.</p></div>
+</section>
+
+<section data-ch="screens" hidden>
+  <h1>Every page and button</h1>
+  <p class="lead">A reference for looking things up. If you haven't yet, take the <a href="/demo-mode/tour">guided tour</a> first: it shows most of these in place.</p>
+  <h2>On every page</h2>
+  <div class="scroll"><table><thead><tr><th>Control</th><th>What it does</th></tr></thead><tbody>
+    <tr><td>CRUX logo</td><td>Goes to the New run page.</td></tr>
+    <tr><td>New run</td><td>The home page, where you start a run.</td></tr>
+    <tr><td>Runs &amp; replays</td><td>Past runs and recordings. On a phone the menu is replaced by a <b>Runs</b> button.</td></tr>
+    <tr><td>How it works</td><td>A one-page summary for visitors.</td></tr>
+    <tr><td>Mode badge, top right</td><td>"Live · Groq" or "Stand-in mode". Hover over it for details. It isn't a button.</td></tr>
+  </tbody></table></div>
+
+  <h2>New run <code>/#/</code></h2>
+  <div class="scroll"><table><thead><tr><th>Control</th><th>What it does</th><th>What happens behind it</th></tr></thead><tbody>
+    <tr><td>Service buttons</td><td>Choose Password reset, Notes list, or Sign-up and login.</td><td>Loads that service's tickets into the box. Nothing runs yet.</td></tr>
+    <tr><td>Vague ticket</td><td>Fills in a ticket with gaps.</td><td>Expect questions.</td></tr>
+    <tr><td>Precise ticket</td><td>Fills in a fully spelled-out ticket.</td><td>Expect 0 questions with the stand-in versions.</td></tr>
+    <tr><td>Write my own</td><td>Empties the box for your own ticket.</td><td>Needs live mode. Without it, Run stays off and the hint says why.</td></tr>
+    <tr><td>Ticket box</td><td>You can edit the text: 8 to 2,000 characters.</td><td>In stand-in mode, changing the words of a preset turns Run off, because the hand-written versions belong to that exact ticket.</td></tr>
+    <tr><td>Run Crux</td><td>Starts the run and opens the run page.</td><td><code>POST /api/runs</code>. Uses live mode if the server has a Groq key, otherwise stand-ins. Errors appear in red above the button.</td></tr>
+    <tr><td>Watch a recorded run</td><td>Plays the built-in recording.</td><td>No engine work. Safe even if everything else is down except the page itself.</td></tr>
+    <tr><td>Recent runs</td><td>The last 6 runs. Click one to open it.</td><td><code>GET /api/runs</code></td></tr>
+  </tbody></table></div>
+
+  <h2>Run page <code>/#/run/{id}</code></h2>
+  <div class="scroll"><table><thead><tr><th>Control</th><th>What it does</th><th>What happens behind it</th></tr></thead><tbody>
+    <tr><td>Stage bar</td><td>Generate, Probe, Ask, Confirm, Test, Report. Amber is now, green is done.</td><td>Follows the run's status events.</td></tr>
+    <tr><td>Version cards</td><td>Who wrote each version and its state: writing, ready, alive, ruled out, unstable, broken, contract error, final.</td><td>Hover over a red tag for the reason. In live mode, "seeded" shows the answers it was told to follow.</td></tr>
+    <tr><td>Eye button</td><td>Shows the version's code, with a tab for today's code. Close, <kbd>Esc</kbd>, or a click outside closes it.</td><td><code>GET /api/runs/{id}/code/{version}</code></td></tr>
+    <tr><td>Divergence matrix</td><td>Rows are probes, columns are versions, colours are groups. Striped cells are quarantined versions.</td><td>Rows in the current question are outlined in amber. Settled rows shrink.</td></tr>
+    <tr><td>Answer tiles <kbd>1</kbd>–<kbd>4</kbd></td><td>Choose what should happen.</td><td>Keeps that group and rules out the rest. Logged as DECIDED and becomes a test.</td></tr>
+    <tr><td>Either is fine <kbd>0</kbd></td><td>Says you don't mind.</td><td>Keeps the group that matches today, or else the largest group. Logged as DEFAULTED and also becomes a test.</td></tr>
+    <tr><td>None of these <kbd>N</kbd></td><td>Opens a box to say what you want. <b>Send: none match</b> sends it.</td><td>Rules out every version. The run ends as Regenerate.</td></tr>
+    <tr><td>Keep it <kbd>Y</kbd></td><td>Approves a change nobody decided.</td><td>Logged as CONFIRMED and becomes a test.</td></tr>
+    <tr><td>Reject <kbd>N</kbd></td><td>Opens a box to say what you want. <b>Send: reject</b> sends it.</td><td>Logged as REJECTED. The run ends as Regenerate.</td></tr>
+    <tr><td>Cancel run</td><td>Stops the run permanently.</td><td>Nothing is produced. Late results are thrown away.</td></tr>
+    <tr><td>Regenerate versions</td><td>Writes a new set of versions that respect your answers. Live mode only.</td><td>Starts a separate new run, with your answers and notes given to the AI as rules.</td></tr>
+    <tr><td>Try again</td><td>Appears if a run failed.</td><td>Starts a new run with the same ticket and mode.</td></tr>
+    <tr><td>Open report</td><td>Appears when the run has converged.</td><td>Opens the report page.</td></tr>
+  </tbody></table></div>
+  <p>Keys don't work while you're typing in a text box.</p>
+
+  <h2>Report <code>/#/report/{id}</code></h2>
+  <div class="scroll"><table><thead><tr><th>Control</th><th>What it does</th></tr></thead><tbody>
+    <tr><td>Download PR bundle</td><td>A zip: <code>app.py</code>, <code>patch.diff</code>, <code>PR.md</code>, <code>decision_log.json</code> and the tests.</td></tr>
+    <tr><td>Open GitHub PR</td><td>Creates a branch, commits the code and tests, opens a pull request, and then shows <b>View PR</b>. Off unless the server has <code>GITHUB_TOKEN</code> and <code>GITHUB_REPO</code>.</td></tr>
+    <tr><td>Copy PR body</td><td>Copies the pull request description.</td></tr>
+    <tr><td>Four numbers</td><td>Questions asked, changes confirmed, probes per version, tests generated.</td></tr>
+    <tr><td>Decision log</td><td>Each decision: its kind, the input, and the outcome kept.</td></tr>
+    <tr><td>Behaviour diff</td><td>What the new code does differently from today's code, with a label and how many probes hit it.</td></tr>
+    <tr><td>Review</td><td>Changes every version made without being asked. Always read this list.</td></tr>
+    <tr><td>Generated tests</td><td>Passes (green) and failures (red) for every version and for MAIN, today's code.</td></tr>
+    <tr><td>Patch / Tests file / PR body</td><td>Tabs that show the actual files.</td></tr>
+  </tbody></table></div>
+
+  <h2>Runs &amp; replays <code>/#/runs</code> and replay <code>/#/replay/{id}</code></h2>
+  <div class="scroll"><table><thead><tr><th>Control</th><th>What it does</th></tr></thead><tbody>
+    <tr><td>A row under Runs</td><td>Opens the run. If the server has restarted since, it offers <b>Open its recording</b> instead.</td></tr>
+    <tr><td>A row under Replays</td><td>Plays that run back.</td></tr>
+    <tr><td>Striped amber bar</td><td>Says "Replay… not a live run" on every frame of a replay.</td></tr>
+    <tr><td>Pause / Play</td><td>Stops and continues playback.</td></tr>
+    <tr><td>1× / 2× / 4×</td><td>Changes the speed.</td></tr>
+    <tr><td>Exit</td><td>Back to New run.</td></tr>
+  </tbody></table></div>
+
+  <h2>What the colours and labels mean</h2>
+  <div class="scroll"><table><thead><tr><th>You see</th><th>It means</th></tr></thead><tbody>
+    <tr><td>Amber</td><td>Open: a person still has to decide or look.</td></tr>
+    <tr><td>Green</td><td>Resolved, alive or passed.</td></tr>
+    <tr><td>Red</td><td>Rejected, broken or failed.</td></tr>
+    <tr><td>Blue, violet, pink, grey</td><td>Groups 1 to 4 within one row or one question. Not good or bad.</td></tr>
+    <tr><td><span class="lab DECIDED">DECIDED</span></td><td>The author picked this outcome.</td></tr>
+    <tr><td><span class="lab DEFAULTED">DEFAULTED</span></td><td>The author said either is fine.</td></tr>
+    <tr><td><span class="lab CONFIRMED">CONFIRMED</span></td><td>The author approved a change nobody had asked about.</td></tr>
+    <tr><td><span class="lab CONSENSUS">CONSENSUS</span></td><td>Every version made this change and nobody was asked. Needs a reviewer's eye.</td></tr>
+    <tr><td><span class="lab REJECTED">REJECTED</span></td><td>The author refused this change.</td></tr>
+    <tr><td><span class="lab ELIMINATED_BUG">ELIMINATED BUG</span></td><td>Live mode: the AI judged that these versions contradict the ticket.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section data-ch="engine" hidden>
+  <h1>Inside the engine</h1>
+  <p class="lead">What happens between pressing Run and seeing a question, and after your last answer. Everything here is ordinary, repeatable code; no AI is involved in these steps.</p>
+
+  <h2>1. The contract every version follows</h2>
+  <p>Each version is one Python file with one required function:</p>
+<pre>def create_app(clock, effects):
+    # clock()   gives the current time
+    # effects   is a list; anything the app "does" is recorded here
+    ...
+    return app</pre>
+  <p>This small rule makes everything else possible. Because the app asks <code>clock()</code> for the time, Crux can jump an hour ahead instantly. Because "send an email" means "add a record to <code>effects</code>", Crux can see every email and none is really sent.</p>
+
+  <h2>2. Planning the probes</h2>
+  <p>File: <code>crux/planner.py</code>. Purely random requests rarely hit interesting moments, so the planner reads the ticket:</p>
+  <ul>
+    <li><b>Numbers.</b> If the ticket says 3, it tries 2, 3 and 4. Mistakes live at the edges.</li>
+    <li><b>Time windows.</b> If it says "per hour", it adds waits of 3,599 and 3,601 seconds.</li>
+    <li><b>Bursts.</b> Even with no numbers, it repeats the same request 2 to 6 times, and tries a burst, a long wait, and one more request.</li>
+  </ul>
+  <p>These are <b>scenario probes</b>, 90 at most. Random probes fill up the rest. For the vague password ticket that's 36 planned + 214 random = 250. The random choices use a fixed seed, so the same ticket always gives the same probes.</p>
+
+  <h2>3. Running them safely</h2>
+  <p>File: <code>crux/runner.py</code>. Each version runs in its own separate process, with no API keys, no outgoing network connections, and limits on processor time, memory and file size. Every probe starts with a fresh copy of the app, so one probe can't affect the next. A request that takes over 5 seconds is recorded as a timeout.</p>
+  <p>For each request, Crux records the status code, the response body and any new side effects. That record is an <b>observation</b>.</p>
+
+  <h2>4. Separating noise from behaviour</h2>
+  <p>File: <code>crux/engine.py</code>, <code>calibrate()</code>. All probes run twice on identical code. Whatever changed between the two runs can't be a decision, so:</p>
+  <ul>
+    <li>If a <b>non-critical</b> field changed, such as a token or ID, it becomes a noise pattern and is ignored from then on.</li>
+    <li>If a <b>critical</b> field changed, such as the status code, an email being sent, or who it went to, the version is <b>unstable</b> and quarantined.</li>
+    <li>If a version can't load, crashes or hangs, it's <b>broken</b> and quarantined.</li>
+  </ul>
+  <p>Noise is learned only from stable code. Otherwise a random version could teach Crux to ignore the status code, and real differences would vanish. Which fields are critical is set for each service in <code>probe_spec.json</code>, along with <b>cosmetic</b> fields, such as the wording of error messages, which never cause a question.</p>
+
+  <h2>5. Finding the splits</h2>
+  <p>For each probe, Crux walks through the requests and stops at the <b>first</b> one where the remaining versions differ. After that point they're in different states, so later differences may only be consequences.</p>
+  <p>It then groups versions by identical behaviour. "A and D together, B alone, C alone" is one <b>split</b>. Many probes usually show the same split, which is how 204 differing probes shrink to 3 splits.</p>
+
+  <h2>6. Choosing the best question</h2>
+  <p>Crux asks about the split that should leave the fewest versions, whatever you answer. For group sizes n₁, n₂… out of N versions, the expected number left is:</p>
+  <pre>(n₁² + n₂² + …) ÷ N</pre>
+  <p>For the password example, the three splits score like this:</p>
+  <div class="scroll"><table><thead><tr><th>Split</th><th>Calculation</th><th>Expected left</th></tr></thead><tbody>
+    <tr><td>A D | B | C</td><td>(4 + 1 + 1) ÷ 4</td><td><b>1.5: asked first</b></td></tr>
+    <tr><td>A B C | D</td><td>(9 + 1) ÷ 4</td><td>2.5</td></tr>
+    <tr><td>A B D | C</td><td>(9 + 1) ÷ 4</td><td>2.5</td></tr>
+  </tbody></table></div>
+  <div class="widget"><b>Try it.</b> Click a version to move it to another group. Same colour means same behaviour.
+    <div class="vs" id="sv"></div><output id="svout" aria-live="polite"></output></div>
+  <p>The formula assumes each version is equally likely to be the one you want. If two splits score the same, Crux takes the one more probes hit, then the shorter one. With only 4 versions this choice is simple; it matters more as the number of versions grows.</p>
+
+  <h2>7. Shrinking the evidence</h2>
+  <p>Crux takes the shortest probe showing that split, then removes earlier requests one at a time, re-running each time. If the versions still split the same way, the request wasn't needed. It stops when nothing more can go. The result is the <b>witness</b>, the timeline on the card.</p>
+  <p>The card's title, such as "4 requests to POST /auth/reset with email b@x.com over 11 min", is built from the witness by a fixed rule, not by AI.</p>
+
+  <h2>8. After each answer</h2>
+  <p>Versions outside your chosen group are removed, and steps 5 to 7 repeat with the rest. Results are kept in memory, so this is fast. When no split is left, the remaining versions behaved the same on every probe, and Crux keeps the first.</p>
+
+  <h2>9. The behaviour diff and the convergence rule</h2>
+  <p>The surviving version is compared with today's code on every probe. Similar changes are put together, for example all cases of "404 became 429", and each gets a label:</p>
+  <div class="scroll"><table><thead><tr><th>If…</th><th>Label</th><th>Then</th></tr></thead><tbody>
+    <tr><td>you ruled on this kind of change, and every version that disagrees here disagrees in the same way as on the example you saw</td><td><span class="lab DECIDED">DECIDED</span> or <span class="lab DEFAULTED">DEFAULTED</span></td><td>Nothing more to do.</td></tr>
+    <tr><td>all the original stable versions did the same on every probe in the group, and there were at least 2</td><td><span class="lab CONSENSUS">CONSENSUS</span></td><td>Not asked; listed under Review.</td></tr>
+    <tr><td>neither</td><td><span class="lab UNREVIEWED">UNREVIEWED</span></td><td>You must keep or reject it. The run can't finish before that.</td></tr>
+  </tbody></table></div>
+
+  <h2>10. Tests that can fail</h2>
+  <p>File: <code>crux/report.py</code>. Each DECIDED, DEFAULTED and CONFIRMED answer becomes a test: replay the witness and require exactly the chosen outcome, apart from noise and cosmetic fields. An extra email would fail it too. The tests run on every version and on today's code, to show that they tell versions apart.</p>
+
+  <h2>How sure can 250 probes make us?</h2>
+  <p>Not completely. If a behaviour shows up in 1 of every 100 random probes, 250 probes still miss it about 8% of the time.</p>
+  <div class="widget"><label>Number of random probes: <b id="mpv"></b><input type="range" id="mp" min="50" max="1000" step="50" value="250"></label>
+    <label>Probes that would show the behaviour: <b id="mqv"></b>%<input type="range" id="mq" min="0.5" max="5" step="0.5" value="1"></label><output id="mout" aria-live="polite"></output></div>
+  <p>That's why the planned probes matter: they aim at the edges instead of hoping to land there.</p>
+</section>
+
+<section data-ch="ai" hidden>
+  <h1>Where AI is used</h1>
+  <p class="lead">AI writes code and makes suggestions. It never decides what a card says happened.</p>
+  <h2>Three modes, always labelled</h2>
+  <div class="scroll"><table><thead><tr><th>Mode</th><th>Who wrote the versions</th><th>What really runs</th><th>How you can tell</th></tr></thead><tbody>
+    <tr><td>Live</td><td>AI models on Groq, during the run</td><td>Everything</td><td>Green "Live" badge</td></tr>
+    <tr><td>Stand-in</td><td>Us, by hand, in advance</td><td>Everything except writing the versions</td><td>"Stand-in versions · engine live"</td></tr>
+    <tr><td>Replay</td><td>Whoever wrote them in the recorded run</td><td>Nothing; events are played back</td><td>Striped amber bar on every frame</td></tr>
+  </tbody></table></div>
+  <p>Stand-in mode exists so the engine can be shown without a key or an internet connection. It isn't faked: change a stand-in file and the questions change.</p>
+  <h2>The three jobs AI does in live mode</h2>
+  <ol class="flow">
+    <li><b>List possible open decisions</b>One request: "what does this ticket leave open that would change behaviour?" It returns at most 4 decisions with 2 or 3 options each. If this step fails, Crux carries on without the list.</li>
+    <li><b>Write the versions</b>By default 4 versions, alternating between two models (<code>openai/gpt-oss-120b</code> and <code>qwen/qwen3.6-27b</code>). Version A decides freely. The others are <b>seeded</b>: each is told to follow a different mix of options, so less obvious readings get built too. Code that breaks the contract gets one repair attempt, and is then quarantined.</li>
+    <li><b>Triage likely bugs</b>Before a question reaches you, the AI checks whether any group clearly contradicts the ticket's own words. If so, that group is removed and logged as ELIMINATED BUG with the reason. When unsure, it must leave the choice to you. If every group looks wrong, the run ends as Regenerate.</li>
+  </ol>
+  <h2>What AI can't touch</h2>
+  <ul>
+    <li>Which versions agree or disagree</li>
+    <li>The status codes, bodies and emails on a card</li>
+    <li>The titles of cards</li>
+    <li>The generated tests and their results</li>
+    <li>Your answers</li>
+  </ul>
+  <p>A suggestion from job 1 that makes no difference when the code runs is never asked about. And differences nobody predicted are still found, because the probes look at behaviour and not at the list.</p>
+  <div class="say"><p><b>If someone asks "is this just a wrapper around an AI?"</b> Switch off the AI and the stand-in mode still probes, finds the disagreements, asks, checks and writes tests. That engine is the project.</p></div>
+</section>
+
+<section data-ch="services" hidden>
+  <h1>The three services</h1>
+  <p class="lead">What each example does today, what its stand-in versions do, and what to expect when you run it.</p>
+  <p>The paths below use the answers that match our intended behaviour. Pick differently and you'll get a different survivor, which is how it should work.</p>
+  <h2>Password reset</h2>
+  <p><b>Today:</b> a known email (a@x.com or b@x.com) gets a reset email. An unknown one gets 404. There's no limit.</p>
+  <p><b>Vague ticket:</b> "Add rate limiting to password reset so attackers can't spam reset emails."</p>
+  <div class="scroll"><table><thead><tr><th>Version</th><th>Its reading (all allow 3 per hour, except E)</th></tr></thead><tbody>
+    <tr><td>A</td><td>Per email; then 429. Counts unknown emails too.</td></tr>
+    <tr><td>B</td><td>Per IP address; then 429.</td></tr>
+    <tr><td>C</td><td>Per email; then says "sent" but sends nothing.</td></tr>
+    <tr><td>D</td><td>Like A, but answers "sent" for unknown emails.</td></tr>
+    <tr><td>E</td><td>Limit picked at random, 3 or 4. Gets quarantined.</td></tr>
+  </tbody></table></div>
+  <p><b>Expect:</b> 2 questions and 1 confirmation. Answer <kbd>1</kbd>, <kbd>1</kbd>, <kbd>Y</kbd>, and A wins with 3 tests.</p>
+  <p><b>Precise ticket:</b> 0 questions. But open the Review list: all three versions turn 404 into 429 for unknown emails, which the ticket forbids.</p>
+  <h2>Notes list</h2>
+  <p><b>Today:</b> <code>GET /notes</code> returns all 23 notes as one list.</p>
+  <p><b>Vague ticket:</b> "Add pagination to GET /notes." Pagination means splitting a long list into pages.</p>
+  <div class="scroll"><table><thead><tr><th>Version</th><th>Its reading</th></tr></thead><tbody>
+    <tr><td>A</td><td>10 per page. Asking for more than 50 gives 50. Wraps the list together with page, size and total.</td></tr>
+    <tr><td>B</td><td>10 per page, but keeps a plain list so existing users of the service don't break. Quietly fixes page 0 to 1.</td></tr>
+    <tr><td>C</td><td>20 per page, up to 100. Wrapped like A.</td></tr>
+    <tr><td>D</td><td>10 per page. Asking for more than 50 is an error (422). A page past the end is 404.</td></tr>
+  </tbody></table></div>
+  <p><b>Expect:</b> 1 question and 3 confirmations. The question asks for page 1 with size 51, just past the limit of 50, and all four versions answer differently. The confirmations cover what that answer did not settle: a page number below 1, a page past the end, and how many notes you get when you give no size. Answer <kbd>1</kbd>, <kbd>Y</kbd>, <kbd>Y</kbd>, <kbd>Y</kbd>, and A wins with 4 tests.</p>
+  <h2>Sign-up and login</h2>
+  <p><b>Today:</b> two users, Alice and bob. Names must match exactly, so "ALICE" can't log in.</p>
+  <p><b>Vague ticket:</b> "Make usernames case-insensitive."</p>
+  <div class="scroll"><table><thead><tr><th>Version</th><th>Logging in as ALICE with Alice's password</th></tr></thead><tbody>
+    <tr><td>A</td><td>Works, and answers "Alice", the name as registered.</td></tr>
+    <tr><td>B</td><td>Works, and answers "alice", because it turns every name into lowercase.</td></tr>
+    <tr><td>C</td><td>Works, and answers "ALICE", the name as typed. It also ignores spaces around names.</td></tr>
+    <tr><td>D</td><td>Refused (401). It only changed sign-up and forgot login.</td></tr>
+  </tbody></table></div>
+  <p><b>Expect:</b> 1 question with four answers, and no confirmation. Answer <kbd>1</kbd>, and A wins with 1 test. It's the quickest example of one question settling everything.</p>
+  <p>In <b>live mode</b> the AI writes new versions each time, so the number of questions and the letters will vary.</p>
+</section>
+
+<section data-ch="code" hidden>
+  <h1>Code and deployment</h1>
+  <p class="lead">A Python server, a plain JavaScript page, and no database.</p>
+  <h2>The parts</h2>
+  <div class="arch">
+    <div><b>Browser: <code>web/</code></b>Draws the pages. No framework. It listens for events and redraws.</div>
+    <span>requests down, a live stream of events up</span>
+    <div><b>Server: <code>server/app.py</code></b>A FastAPI program. Starts runs, receives answers, sends events, serves reports and replays.</div>
+    <span>one session per run</span>
+    <div><b>Session: <code>crux/session.py</code></b>Keeps track of where a run is: asking, confirming, testing, and so on.</div>
+    <span>uses</span>
+    <div><b>Engine: <code>planner.py</code>, <code>engine.py</code>, <code>runner.py</code>, <code>report.py</code></b>Plans probes, runs them in separate processes, compares results, writes tests.</div>
+    <span>live mode only</span>
+    <div><b>AI client: <code>crux/llm.py</code></b>Talks to Groq for the three AI jobs.</div>
+  </div>
+  <h2>The states of a run</h2>
+  <pre>queued → generating (live) → planning → probing → triaging (live) → asking ⟲
+       → diffing → confirming ⟲ → testing → converged
+
+It can also end as: regenerate · failed · cancelled</pre>
+  <h2>Events</h2>
+  <p>The engine announces everything it does as a numbered event. The page draws from events, and each event is also saved to disk. A replay is simply those saved events played again, and the guided tour works the same way.</p>
+  <div class="scroll"><table><thead><tr><th>Event</th><th>What it carries</th></tr></thead><tbody>
+    <tr><td>stage</td><td>The run's new state, and the reason or error if it ended</td></tr>
+    <tr><td>decisions</td><td>The AI's list of possible open decisions (live)</td></tr>
+    <tr><td>candidate</td><td>A version's state: generating, alive, unstable…</td></tr>
+    <tr><td>plan, calibration</td><td>How many probes were planned; which noise was learned</td></tr>
+    <tr><td>matrix</td><td>The rows and colours</td></tr>
+    <tr><td>question, decision, alive</td><td>A card, its answer, and the versions left</td></tr>
+    <tr><td>triage</td><td>Versions removed as likely bugs (live)</td></tr>
+    <tr><td>behaviour_diff, cluster</td><td>All changes from today's code; the one to confirm now</td></tr>
+    <tr><td>tests</td><td>Passes and failures for each version</td></tr>
+    <tr><td>note</td><td>Warnings, such as "bug triage skipped"</td></tr>
+  </tbody></table></div>
+  <h2>The API</h2>
+  <div class="scroll"><table><thead><tr><th>Request</th><th>Purpose</th></tr></thead><tbody>
+    <tr><td>GET /api/health</td><td>Is it up, which version, how many active runs. The only address without a password.</td></tr>
+    <tr><td>GET /api/config</td><td>Mode, models, services and tickets</td></tr>
+    <tr><td>POST /api/runs</td><td>Start a run</td></tr>
+    <tr><td>GET /api/runs</td><td>List runs</td></tr>
+    <tr><td>GET /api/runs/{id}</td><td>One run's current state</td></tr>
+    <tr><td>GET /api/runs/{id}/events</td><td>The live stream</td></tr>
+    <tr><td>POST …/answer, …/confirm</td><td>The author's replies</td></tr>
+    <tr><td>POST …/cancel, …/regenerate</td><td>Stop; start again with the answers as rules</td></tr>
+    <tr><td>GET …/report, …/bundle, …/code/{version}</td><td>Results, the zip, the source</td></tr>
+    <tr><td>POST …/pr</td><td>Open a GitHub pull request</td></tr>
+    <tr><td>GET /api/replays, /api/replays/{id}</td><td>Recordings</td></tr>
+  </tbody></table></div>
+  <p>The server also publishes an interactive list at <a href="/api/docs" target="_blank" rel="noopener">/api/docs</a>. That page loads its styling from the internet.</p>
+  <h2>Where things are kept</h2>
+  <ul>
+    <li><b>In memory:</b> running sessions and reports. Lost on restart, which is why the server must run as a single process.</li>
+    <li><b>On disk:</b> for each run, <code>run.json</code> (summary), <code>events.jsonl</code> (every event), the versions, and the tests.</li>
+  </ul>
+  <h2>Settings</h2>
+  <div class="scroll"><table><thead><tr><th>Variable</th><th>Effect</th></tr></thead><tbody>
+    <tr><td>GROQ_API_KEY</td><td>Turns on live mode</td></tr>
+    <tr><td>CRUX_MODELS</td><td>Which AI models to use</td></tr>
+    <tr><td>GITHUB_TOKEN, GITHUB_REPO</td><td>Turn on Open GitHub PR</td></tr>
+    <tr><td>CRUX_BASIC_AUTH</td><td>The site's username and password</td></tr>
+    <tr><td>CRUX_MAX_ACTIVE</td><td>How many runs may be working at once (2)</td></tr>
+  </tbody></table></div>
+  <h2>Running it on your own computer</h2>
+  <pre>python3 -m pip install -r requirements.txt
+./run.sh
+# then open http://127.0.0.1:8000</pre>
+  <p>It needs Python 3.11 or newer. Stand-in mode, replays and this guide work without internet. To run the tests: <code>python3 -m pytest -q tests/test_crux.py</code>.</p>
+  <h2>How a change reaches crux.lakki.space</h2>
+  <ol class="flow">
+    <li><b>Push to main on GitHub</b>This starts the deployment automatically.</li>
+    <li><b>Build and test</b>Our own server builds a Docker image, a sealed package of the app, and runs the 13 engine tests inside it. If one fails, the website isn't touched.</li>
+    <li><b>Wait for active runs</b>Up to 10 minutes, so nobody loses a session. A question left unanswered counts as active.</li>
+    <li><b>Swap and check</b>The new version replaces the old one. If it isn't healthy within about a minute, the old one is put back.</li>
+  </ol>
+</section>
+
+<section data-ch="limits" hidden>
+  <h1>Limits and what's proven</h1>
+  <p class="lead">Knowing exactly what Crux can't do makes everything else you say more believable.</p>
+  <h2>What has been checked, and what hasn't</h2>
+  <div class="scroll"><table><thead><tr><th>Part</th><th>Status on 8 December 2026</th></tr></thead><tbody>
+    <tr><td>The engine on all 3 services, with stand-in versions</td><td>Works. 13 automatic tests pass.</td></tr>
+    <tr><td>Precise tickets lead to 0 questions</td><td>Works on all 3, with stand-in versions.</td></tr>
+    <tr><td>The pages, replay and bundle download</td><td>Work.</td></tr>
+    <tr><td>Live mode with real Groq models</td><td><b>Not yet recorded as tested.</b> Built, and tested only against a fake Groq server. Ask the team whether a real run has been done since.</td></tr>
+    <tr><td>Opening a real GitHub PR</td><td><b>Not tested.</b> Built; needs a token.</td></tr>
+    <tr><td>Do real AI versions disagree where it matters?</td><td><b>Not measured.</b> The experiment is ready in <code>experiment/</code> but hasn't been run. <code>results_mock.json</code> holds mock data, not results.</td></tr>
+  </tbody></table></div>
+  <h2>Limits of the idea</h2>
+  <ul>
+    <li><b>Shared mistakes are invisible.</b> If every version makes the same wrong assumption, there's no disagreement to ask about. Crux lists unanimous changes under Review, and a person has to read them.</li>
+    <li><b>Probes aren't proof.</b> Something rare can be missed: about 8% of the time for a behaviour that 1 in 100 random probes would show, with 250 probes.</li>
+    <li><b>A reading nobody built can't be offered.</b> That's what None of these is for.</li>
+  </ul>
+  <h2>Limits of what we've built</h2>
+  <ul>
+    <li>Only small Python web services, in a single file, that follow the <code>create_app(clock, effects)</code> contract. Today that means the 3 included ones.</li>
+    <li>It doesn't judge visual design, speed, or many users acting at the same moment.</li>
+    <li>The sandbox is a best effort. It's good enough for a demo, but not for hostile code.</li>
+    <li>Regenerating needs live mode.</li>
+    <li>After a server restart, old runs can be replayed but not continued, and their reports don't open.</li>
+  </ul>
+  <h2>Say this, not that</h2>
+  <div class="scroll"><table><thead><tr><th>Don't say</th><th>Say</th><th>Why</th></tr></thead><tbody>
+    <tr><td>"Crux never ships a guess."</td><td>"Crux never ships a guess the versions disagree on."</td><td>Versions can share a wrong guess.</td></tr>
+    <tr><td>"We're the first ever to do this."</td><td>"We haven't found this combination."</td><td>Our search wasn't exhaustive, and parts of the idea exist elsewhere.</td></tr>
+    <tr><td>"The AI wrote these versions" (in stand-in mode)</td><td>"These versions are hand-written; the engine is running live."</td><td>It's true, and the screen says so.</td></tr>
+    <tr><td>"The tests prove it's correct."</td><td>"The tests lock in what the author decided."</td><td>They cover the decisions, not everything.</td></tr>
+    <tr><td>"All the other versions always fail the tests."</td><td>"Every version you ruled out fails at least one."</td><td>E is random and sometimes passes all 3. It was quarantined, not ruled out.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section data-ch="check" hidden>
+  <h1>Check yourself</h1>
+  <p class="lead">Twelve questions. If you can also explain each answer aloud to someone, you know Crux.</p>
+  <div id="quiz"></div>
+  <p><b id="score" role="status">Nothing answered yet</b></p>
+  <h2>Last step: do it for real</h2>
+  <p>Open the real app and run all three services with the vague ticket. Then explain each question card to a teammate in your own words, before you answer it.</p>
+</section>
+
+<div class="gd-foot" id="foot"></div>
+</main>
+</div>
+<script src="/demo/guide.js"></script>
+</body>
+</html>

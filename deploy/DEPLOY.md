@@ -4,7 +4,7 @@ Crux goes live at **https://crux.lakki.space** on the existing setup: the `web` 
 `*.lakki.space` route, and Cloudflare Tunnel. **Every `git push` to `main` redeploys it automatically:**
 
 1. GitHub queues the `deploy` workflow on the home server's own runner (label `crux`).
-2. The server builds the image and runs the 10-test suite inside it, with no network. If a test fails, the site isn't touched.
+2. The server builds the image and runs the 13-test suite inside it, with no network. If a test fails, the site isn't touched.
 3. It waits until nobody is mid-run (up to 10 min), so a deploy never kills a live session.
 4. It swaps the `crux` container (same flags as `app deploy`) and checks `/api/health` through Traefik.
 5. If the new version isn't healthy within 60 s, it rolls back to the previous one.

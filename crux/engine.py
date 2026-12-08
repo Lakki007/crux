@@ -276,8 +276,9 @@ class Crux:
 
     # ---- behaviour diff vs base
     def delta(self, base_step, cand_step, req=None):
-        """STRUCTURAL change key: which fields changed and how, with list indices wildcarded and body values
-        abstracted (added / removed / changed). Scalar status transitions stay concrete (200->429 matters)."""
+        """STRUCTURAL change key. Status transitions stay concrete (200->429 matters). Side effects keep path and
+        added / removed / changed. The body counts by top-level field, so a page of 3 items and a page of 10 items
+        are the same kind of change."""
         b, c = self.view(base_step), self.view(cand_step)
         items = set()
         for k in set(b) | set(c):
@@ -285,6 +286,10 @@ class Crux:
                 continue
             if k in ("status", "error"):
                 items.add((k, json.dumps(b.get(k)), json.dumps(c.get(k))))
+            elif k.startswith("body."):
+                items.add((".".join(wild(k).split(".")[:2]), "differs", ""))
+            elif k == "body":                                          # an empty list or a plain value
+                items.add(("body.*", "differs", ""))
             else:
                 kind = "added" if k not in b else "removed" if k not in c else "changed"
                 items.add((wild(k), kind, ""))
@@ -296,38 +301,55 @@ class Crux:
             return (0 if k in ("status", "error") else 1 if k.startswith("effects") else 2, k)
         return [{"path": k, "before": b.get(k), "after": c.get(k)} for k in sorted(set(b) | set(c), key=rank) if b.get(k) != c.get(k)][:8]
 
+    def dissent(self, final, initial, obs):
+        """Which versions behave differently from `final` at one step, and how (structurally)."""
+        return {n: self.delta(obs[final], obs[n]) for n in initial if self.sig(obs[n]) != self.sig(obs[final])}
+
     def behaviour_diff(self, final, initial, decisions, probes):
-        fo, bo = self.run(self.cands[final], probes), self.run(self.base_dir, probes)
+        """Changes vs today's code, clustered by what changed AND by how the other versions disagreed about it.
+        CONSENSUS: every stable version did the same on every probe in the cluster.
+        DECIDED / DEFAULTED / CONFIRMED: the author ruled on this change, and each version that disagrees here
+        disagrees in the same way as on the witness the author saw. Anything else is UNREVIEWED and must be confirmed."""
+        runs = {n: self.run(self.cands[n], probes) for n in {final, *initial}}
+        bo = self.run(self.base_dir, probes)
         clusters = {}
         for pi, seq in enumerate(probes):
             for i in range(len(seq)):
-                d = self.delta(bo[pi][i], fo[pi][i], seq[i])
+                d = self.delta(bo[pi][i], runs[final][pi][i], seq[i])
                 if d:
-                    key = (seq[i]["method"], seq[i]["path"], d)
-                    w = seq[: i + 1]
-                    if key not in clusters or len(w) < len(clusters[key]["witness"]):
-                        clusters[key] = {"witness": w, "count": clusters.get(key, {}).get("count", 0)}
-                    clusters[key]["count"] += 1
+                    dis = self.dissent(final, initial, {n: r[pi][i] for n, r in runs.items()})
+                    c = clusters.setdefault((seq[i]["method"], seq[i]["path"], d, tuple(sorted(dis.items()))), {"witness": seq[: i + 1], "count": 0})
+                    if i + 1 < len(c["witness"]):
+                        c["witness"] = seq[: i + 1]
+                    c["count"] += 1
                     break
-        decided_keys = set()
+        # one question is enough for disagreements that another cluster of the same change already contains
+        for key in sorted(clusters, key=lambda k: len(k[3])):
+            big = next((k for k in clusters if key[3] and k[:3] == key[:3] and set(key[3]) < set(k[3])), None)
+            if big:
+                clusters[big]["count"] += clusters.pop(key)["count"]
+        ruled = []                                                     # what the author saw: (change, how each version disagreed, kind)
         for dc in decisions:
             if dc.get("chosen") is None:
                 continue
             w = dc["witness"]
-            b = self.run(self.base_dir, [w])[0][-1]
-            c = self.run(self.cands[dc["groups"][dc["chosen"]]["candidates"][0]], [w])[0][-1]
-            decided_keys.add((w[-1]["method"], w[-1]["path"], self.delta(b, c, w[-1])))
+            last = {n: self.run(self.cands[n], [w])[0][-1] for n in {final, *initial}}
+            d = self.delta(self.run(self.base_dir, [w])[0][-1], last[final], w[-1])
+            ruled.append(((w[-1]["method"], w[-1]["path"], d), set(self.dissent(final, initial, last).items()), dc.get("kind", "DECIDED")))
         out = []
-        for (m, p, d), v in sorted(clusters.items(), key=lambda kv: -kv[1]["count"]):
-            if (m, p, d) in decided_keys:
-                label = "DECIDED"
+        for (m, p, d, dis), v in sorted(clusters.items(), key=lambda kv: -kv[1]["count"]):
+            same = [(seen, kind) for change, seen, kind in ruled if change == (m, p, d)]
+            if not dis:
+                label = "CONSENSUS" if len(initial) >= 2 else "DECIDED" if same else "UNREVIEWED"
+            elif set(dis) <= set().union(*(seen for seen, _ in same)):
+                kinds = {kind for seen, kind in same if seen & set(dis)}
+                label = "DEFAULTED" if "DEFAULTED" in kinds else "DECIDED"
             else:
-                sigs = {self.sig(self.run(self.cands[n], [v["witness"]])[0][-1]) for n in initial}
-                label = "CONSENSUS" if len(sigs) == 1 and len(initial) >= 2 else "UNREVIEWED"
+                label = "UNREVIEWED"
             w = v["witness"]
             ex = self.example_change(self.run(self.base_dir, [w])[0][-1], self.run(self.cands[final], [w])[0][-1])
-            out.append({"endpoint": f"{m} {p}", "structure": [list(x) for x in d], "change": ex,
-                        "probes": v["count"], "witness": v["witness"], "label": label})
+            out.append({"endpoint": f"{m} {p}", "structure": [list(x) for x in d], "change": ex, "dissent": [n for n, _ in dis],
+                        "probes": v["count"], "witness": w, "label": label})
         return out
 
     # ---- answers -> regression tests

@@ -135,3 +135,42 @@ def test_api_rejects_what_it_cannot_honestly_do(client):
     assert client.post("/api/runs", json={"task": "reset", "ticket": "x"}).status_code == 422
     assert client.get("/api/runs/zzzz").status_code == 404
     assert client.get("/api/config").json()["live"] is False
+    assert client.post("/api/runs", json={"task": "reset", "ticket": " " * 12}).status_code == 422
+
+
+def test_labels_hold_on_every_probe_not_just_the_example():
+    """CONSENSUS means every version agreed on every probe behind the label; nothing disputed ships without a ruling."""
+    s, _ = session("pagination", "vague")
+    e, P, final = s.engine, s.probes, s.alive[0]
+    obs, base = {n: e.run(e.cands[n], P) for n in s.initial}, e.run(e.base_dir, P)
+    count = {True: 0, False: 0}
+    for pi, seq in enumerate(P):
+        for i in range(len(seq)):
+            if e.sig(base[pi][i]) != e.sig(obs[final][pi][i]):
+                count[len({e.sig(obs[n][pi][i]) for n in s.initial}) == 1] += 1
+                break
+    got = {a: sum(c["probes"] for c in s.clusters if (c["label"] == "CONSENSUS") == a) for a in (True, False)}
+    assert got == count and count[False]
+    asked = [d["witness"][-1]["params"] or {} for d in s.decisions]
+    assert s.status == "converged" and {} in asked and any(a.get("page") in (-1, 0) for a in asked)   # default size; page below 1
+
+
+def test_none_of_these_is_published_with_the_authors_note():
+    d, cands, spec, ticket = task("reset", "vague")
+    ev = []
+    s = RunSession(tempfile.mkdtemp(), os.path.join(d, "base"), cands, spec, ticket, lambda t, x: ev.append((t, x)))
+    s.start(background=False)
+    s.answer(s.question["id"], "none", "allow 5 per hour")
+    assert s.status == "regenerate" and [x["note"] for t, x in ev if t == "decision"] == ["allow 5 per hour"]
+
+
+def test_live_seeds_do_not_repeat_while_combinations_remain():
+    from crux.llm import seed_assignments
+    for sizes in ((2, 2), (2,), (3, 2, 2)):
+        ds = [{"id": f"d{i}", "options": [f"o{j}" for j in range(n)]} for i, n in enumerate(sizes)]
+        seeds = seed_assignments(ds, 4)
+        total = 1
+        for n in sizes:
+            total *= n
+        assert seeds[0] is None and len({json.dumps(x) for x in seeds[1:]}) == min(3, total)
+        assert all({x[d["id"]] for x in seeds[1:]} == set(d["options"]) for d in ds)

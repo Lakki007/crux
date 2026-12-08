@@ -171,7 +171,7 @@ def pr_body(run):
     L += ["", "### Behaviour diff vs `main`", "", "| Label | Endpoint | Change | Probes |", "|---|---|---|---|"]
     for c in r["clusters"]:
         ch = "; ".join(f"{x['path']}: {json.dumps(x['before'])} → {json.dumps(x['after'])}" for x in c["change"][:3])
-        L.append(f"| {c['label']} | `{c['endpoint']}` | {ch} | {c['probes']} |")
+        L.append(f"| {c['label']} | `{c['endpoint']}`, e.g. {_fmt_steps(c['witness'][-1:])} | {ch} | {c['probes']} |")
     review = [c for c in r["clusters"] if c["label"] == "CONSENSUS"]
     L += ["", "### Review: changes all versions made that nobody asked for", ""]
     if review:

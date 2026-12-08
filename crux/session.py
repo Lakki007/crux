@@ -194,6 +194,7 @@ class RunSession:
                 self.constraints.append(f"For {q['label']}: none of the outcomes matched intent. {note}".strip())
                 self.alive = []
                 self.question = None
+                self.emit("decision", self.decisions[-1])             # so the author's note is shown, logged and replayable
                 self.emit("alive", {"alive": [], "eliminated": q["alive"], "why": "none of these"})
                 self._set("regenerate", reason="The author's intent matched none of the versions.")
                 return

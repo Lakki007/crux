@@ -8,7 +8,7 @@
 :root {
   --bg: #08090b; --bg2: #0d0f12; --panel: rgba(255,255,255,.035); --panel2: rgba(255,255,255,.06);
   --line: rgba(255,255,255,.08); --line2: rgba(255,255,255,.15);
-  --cream: #f3ebc8; --text: #e7e5e0; --muted: #8f8d87; --dim: #5f5e5a;
+  --cream: #f3ebc8; --text: #e7e5e0; --muted: #8f8d87; --dim: #85837d;
   --amber: #f5b941; --green: #6ee7a0; --red: #f87171;
   --g0: #7dd3fc; --g1: #a78bfa; --g2: #f472b6; --g3: #cbd5e1;
   --display: "Anton", Impact, sans-serif; --ui: "Space Grotesk", sans-serif; --body: "Inter", sans-serif;
@@ -218,7 +218,7 @@ main { position: relative; z-index: 1; }
 .timeline li .r { color: #cfcdc7; word-break: break-word; }
 .timeline li:last-child .r { color: var(--text); }
 .timeline li:last-child .t { color: var(--amber); }
-.today { display: flex; gap: 10px; align-items: baseline; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--line2); margin-bottom: 14px; font: 500 13px/1.4 var(--ui); }
+.today:not(.ch) { display: flex; gap: 10px; align-items: baseline; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--line2); margin-bottom: 14px; font: 500 13px/1.4 var(--ui); }
 .today .tp { font: 600 10px/1 var(--ui); letter-spacing: 1.2px; text-transform: uppercase; padding: 5px 8px; border-radius: 999px; background: rgba(255,255,255,.1); color: var(--text); flex: none; }
 .tiles { display: grid; gap: 8px; }
 .tile { position: relative; text-align: left; width: 100%; display: grid; grid-template-columns: 28px 1fr; gap: 12px; padding: 13px 14px; border-radius: 14px; cursor: pointer;

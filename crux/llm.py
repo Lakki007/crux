@@ -8,7 +8,7 @@
 Deterministic facts (statuses, outputs, partitions, tests) never come from the LLM.
 CRUX_LLM_URL lets tests point this at a local mock server.
 """
-import json, os, re, time
+import itertools, json, os, re, time
 
 import httpx
 
@@ -94,14 +94,13 @@ def enumerate_decisions(ticket, base_code, model=None):
 
 
 def seed_assignments(decisions, k):
-    """Candidate 0 decides freely; candidates 1..k-1 get different option combinations so every option appears."""
-    seeds = [None]
-    for i in range(1, k):
-        if not decisions:
-            seeds.append(None)
-            continue
-        seeds.append({d["id"]: d["options"][(i - 1 + j) % len(d["options"])] for j, d in enumerate(decisions)})
-    return seeds
+    """Candidate 0 decides freely; candidates 1..k-1 get different option combinations, spread so every option appears
+    early. Combinations repeat only when there are fewer of them than candidates."""
+    if not decisions:
+        return [None] * k
+    spread = [tuple((i + j) % len(d["options"]) for j, d in enumerate(decisions)) for i in range(k - 1)]
+    combos = list(dict.fromkeys(spread + list(itertools.product(*(range(len(d["options"])) for d in decisions)))))
+    return [None] + [{d["id"]: d["options"][o] for d, o in zip(decisions, combos[i % len(combos)])} for i in range(k - 1)]
 
 
 # ---------------------------------------------------------------- 2. candidate generation

@@ -132,6 +132,11 @@ function changeLine(ch) {
   }
   return lines.slice(0, 3).join("");
 }
+/* several changes can touch the same fields: the example request tells them apart */
+function exampleOf(c) {
+  const n = c.witness.length;
+  return ` · e.g. ${esc(stepArgs(c.witness[n - 1]) || "no parameters")}${n > 1 ? `, request ${n}` : ""}`;
+}
 function seedText(seed) {
   if (!seed) return "";
   return Object.values(seed).join(" · ");
@@ -428,7 +433,7 @@ async function showCode(runId, cand) {
   try {
     const [code, base] = await Promise.all([fetch(`/api/runs/${runId}/code/${cand}`).then((r) => r.text()), fetch(`/api/runs/${runId}/code/main`).then((r) => r.text())]);
     modal(`<div class="mhead" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div><div class="eyebrow">Version ${esc(cand)}</div><h3 class="h3" style="margin-top:6px">app.py</h3></div>
-      <div class="tabs" style="margin:0"><button class="on" data-v="new">Version ${esc(cand)}</button><button data-v="base">Today (main)</button></div></div>
+      <div class="tabs" style="margin:0 84px 0 0"><button class="on" data-v="new">Version ${esc(cand)}</button><button data-v="base">Today (main)</button></div></div>
       <div class="code" id="codebox">${esc(code)}</div>`);
     $$(".modal [data-v]").forEach((b) => b.onclick = () => { $$(".modal [data-v]").forEach((x) => x.classList.toggle("on", x === b)); $("#codebox").textContent = b.dataset.v === "new" ? code : base; });
   } catch (e) { toast(e.message, true); }
@@ -551,7 +556,7 @@ function questionCard(run, q) {
     <div id="nonebox" hidden><textarea class="note" id="nonenote" maxlength="500" placeholder="What should happen instead? (becomes a constraint for regeneration)"></textarea>
       <div class="qactions"><button class="btn primary" data-choice="none">Send: none match</button></div></div>
     <div class="keys"><span class="kbd">1</span>–<span class="kbd">${q.groups.length}</span> pick <span class="kbd">0</span> either <span class="kbd">N</span> none
-      <span style="margin-left:auto">${q.alive.length} versions alive · E[survivors] ${esc(q.expected_survivors)}</span></div></div>`;
+      <span style="margin-left:auto">${q.alive.length} versions alive · an answer leaves ${esc(q.expected_survivors)} on average</span></div></div>`;
 }
 function clusterCard(run, c) {
   const t = outcome(c.today), a = outcome(c.after);
@@ -564,7 +569,7 @@ function clusterCard(run, c) {
     <div class="today"><span class="tp">Today</span><span>${esc(t.head)}${t.detail ? ` <span class="muted">· ${esc(t.detail)}</span>` : ""}</span></div>
     <div class="today" style="border-color:rgba(245,185,65,.45)"><span class="tp" style="background:var(--amber);color:#111">After</span><span>${esc(a.head)}${a.detail ? ` <span class="muted">· ${esc(a.detail)}</span>` : ""}</span></div>
     <div class="eyebrow" style="margin:4px 0 8px">The versions disagreed on it</div>
-    <div class="log" style="margin-bottom:6px">${Object.values(groups).map((g) => `<div class="logi"><span class="kbd">${esc(g.vs.join(", "))}</span><div class="what">${esc(outcome(g.o).head)}</div></div>`).join("")}</div>
+    <div class="log" style="margin-bottom:6px">${Object.values(groups).map((g) => `<div class="logi"><span class="kbd">${esc(g.vs.join(", "))}</span><div><div class="what">${esc(outcome(g.o).head)}</div>${outcome(g.o).detail ? `<div class="why">${esc(outcome(g.o).detail)}</div>` : ""}</div></div>`).join("")}</div>
     <div class="qactions"><button class="btn primary" data-accept="1" aria-keyshortcuts="y">Keep it</button><button class="btn" id="rejbtn" aria-keyshortcuts="n">Reject</button></div>
     <div id="rejbox" hidden><textarea class="note" id="rejnote" maxlength="500" placeholder="What should happen instead?"></textarea><div class="qactions"><button class="btn primary" data-accept="0">Send: reject</button></div></div>
     <div class="keys"><span class="kbd">Y</span> keep <span class="kbd">N</span> reject <span style="margin-left:auto">${esc(c.probes)} probes hit this · ${esc(c.remaining)} left to confirm</span></div></div>`;
@@ -657,16 +662,17 @@ async function openReport(id) {
     <div class="rgrid">
       <div class="stack">
         <div class="card"><div class="eyebrow" style="margin-bottom:12px">Decision log</div>
-          <table class="tbl"><thead><tr><th>Kind</th><th>Input</th><th>Outcome kept</th></tr></thead><tbody>
+          ${r.decisions.length ? "" : `<p class="muted" style="margin:0">No decisions were needed: the stable versions behaved the same on every probe.${review.length ? " Check the review list below." : ""}</p>`}
+          <table class="tbl" ${r.decisions.length ? "" : "hidden"}><thead><tr><th>Kind</th><th>Input</th><th>Outcome kept</th></tr></thead><tbody>
           ${r.decisions.map((d) => `<tr><td><span class="lab ${esc(d.kind)}">${esc(d.kind.replace("_", " "))}</span></td><td>${esc(d.label || "")}${d.note ? `<div class="muted" style="font-size:12px">“${esc(d.note)}”</div>` : ""}</td>
-            <td class="chg">${d.chosen !== null && d.chosen !== undefined && d.groups ? esc(outcome(d.groups[d.chosen].outcome).head) : d.kind === "ELIMINATED_BUG" ? `ruled out ${esc(d.eliminated.join(", "))}` : "—"}</td></tr>`).join("")}
+            <td class="chg">${d.chosen !== null && d.chosen !== undefined && d.groups ? `${esc(outcome(d.groups[d.chosen].outcome).head)}<div class="muted" style="font-size:12px">${esc(outcome(d.groups[d.chosen].outcome).detail)}</div>` : d.kind === "ELIMINATED_BUG" ? `ruled out ${esc(d.eliminated.join(", "))}` : "—"}</td></tr>`).join("")}
           </tbody></table></div>
         <div class="card"><div class="eyebrow" style="margin-bottom:12px">Behaviour diff vs today's code</div>
           ${r.clusters.length ? `<table class="tbl"><thead><tr><th>Label</th><th>Change</th><th>Probes</th></tr></thead><tbody>
-          ${r.clusters.map((c) => `<tr><td><span class="lab ${esc(c.label)}">${esc(c.label)}</span></td><td><div class="muted mono" style="font-size:12px;margin-bottom:4px">${esc(c.endpoint)}</div>${changeLine(c.change)}</td><td class="mono">${esc(c.probes)}</td></tr>`).join("")}
+          ${r.clusters.map((c) => `<tr><td><span class="lab ${esc(c.label)}">${esc(c.label)}</span></td><td><div class="muted mono" style="font-size:12px;margin-bottom:4px">${esc(c.endpoint)}${exampleOf(c)}</div>${changeLine(c.change)}</td><td class="mono">${esc(c.probes)}</td></tr>`).join("")}
           </tbody></table>` : `<p class="muted">No behaviour change against today's code on any probe.</p>`}</div>
         <div class="card"><div class="eyebrow" style="margin-bottom:10px">Review: changes all versions made that nobody asked for</div>
-          ${review.length ? review.map((c) => `<div style="margin-bottom:12px"><div class="what mono" style="font-size:13px">${esc(c.endpoint)}</div>${changeLine(c.change)}</div>`).join("") + `<p class="muted" style="font-size:13px;margin:0">Every version agreed, so Crux did not ask. Agreement is not proof the ticket meant it.</p>` : `<p class="muted" style="margin:0">None.</p>`}</div>
+          ${review.length ? review.map((c) => `<div style="margin-bottom:12px"><div class="what mono" style="font-size:13px">${esc(c.endpoint)}${exampleOf(c)}</div>${changeLine(c.change)}</div>`).join("") + `<p class="muted" style="font-size:13px;margin:0">Every version agreed, so Crux did not ask. Agreement is not proof the ticket meant it.</p>` : `<p class="muted" style="margin:0">None.</p>`}</div>
       </div>
       <div class="stack">
         <div class="card notch"><span class="notch-ico">${ICO.check}</span><div class="eyebrow" style="margin-bottom:14px">Generated tests, run on every version</div>
@@ -675,7 +681,7 @@ async function openReport(id) {
             return `<div class="trow"><span class="L">${esc(n === "main" ? "MAIN" : n)}</span><span class="tb" title="${t.passed} passed, ${t.failed} failed"><i class="p" style="width:${(100 * (t.passed || 0)) / tot}%"></i><i class="f" style="width:${(100 * (t.failed || 0)) / tot}%"></i></span>
               <span class="mono" style="text-align:right">${t.passed}✓ ${t.failed}✗${n === r.final ? " · final" : ""}</span></div>`;
           }).join("")}</div>
-          <p class="muted" style="font-size:12.5px;margin:14px 0 0">Green on the survivor and red on the versions you ruled out means the tests really pin your answers. Probes passed ≠ proof.</p></div>
+          ${tests.length ? `<p class="muted" style="font-size:12.5px;margin:14px 0 0">Green on the survivor and red on the versions you ruled out means the tests really pin your answers. Probes passed ≠ proof.</p>` : `<p class="muted" style="margin:0 46px 0 0">No tests: they freeze the author's answers, and no question was asked.</p>`}</div>
         <div class="card"><div class="tabs"><button class="on" data-tab="diff">Patch</button><button data-tab="tests">Tests file</button><button data-tab="pr">PR body</button></div>
           <div class="code" id="rcode"></div></div>
       </div>

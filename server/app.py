@@ -227,6 +227,11 @@ class ConfirmReq(BaseModel):
 
 
 # ---------------------------------------------------------------- endpoints
+def check_capacity():
+    if sum(1 for r in RUNS.values() if r.status in ACTIVE_STATES) >= MAX_ACTIVE:
+        raise HTTPException(429, "Crux is already running the maximum number of sessions; wait for one to finish.")
+
+
 @app.get("/api/config")
 def config():
     return {"live": llm.available(), "models": llm.MODELS, "version": VERSION,
@@ -239,10 +244,10 @@ def config():
 def start_run(req: StartReq):
     if req.task not in TASKS:
         raise HTTPException(400, "Unknown service. Pick one of: " + ", ".join(TASKS))
+    if len(req.ticket.strip()) < 8:
+        raise HTTPException(422, "The ticket is empty or too short: describe the change in at least 8 characters.")
     task = TASKS[req.task]
-    active = sum(1 for r in RUNS.values() if r.status in ACTIVE_STATES)
-    if active >= MAX_ACTIVE:
-        raise HTTPException(429, "Crux is already running the maximum number of sessions; wait for one to finish.")
+    check_capacity()
     variant = next((v for v in ("vague", "precise") if norm(req.ticket) == norm(task[v])), None)
     mode = req.mode
     if mode == "auto":
@@ -363,6 +368,7 @@ def regenerate(rid: str):
     if r.mode != "live" or not llm.available():
         raise HTTPException(400, "Regenerating writes new versions, which needs live mode (GROQ_API_KEY). "
                                  "Stand-in versions are fixed, so a stand-in run cannot regenerate.")
+    check_capacity()
     cons = (r.session.constraints if r.session else []) + r.constraints
     for d in (r.session.decisions if r.session else []):
         if d["kind"] in ("DECIDED", "DEFAULTED", "CONFIRMED") and d.get("chosen") is not None:
@@ -494,4 +500,19 @@ async def unhandled(request, exc):
 
 
 WEB = os.path.join(ROOT, "web")
+
+
+# ---------------------------------------------------------------- demo mode (the guide for people learning Crux)
+@app.get("/demo-mode/tour", include_in_schema=False)
+@app.get("/demo-mode/tour/{step}", include_in_schema=False)
+def demo_tour(step: str = ""):
+    return FileResponse(os.path.join(WEB, "demo", "tour.html"))      # the real UI, fed by web/demo/recording.json
+
+
+@app.get("/demo-mode", include_in_schema=False)
+@app.get("/demo-mode/{page}", include_in_schema=False)
+def demo_guide(page: str = ""):
+    return FileResponse(os.path.join(WEB, "demo", "guide.html"))     # guide.js shows the chapter named in the path
+
+
 app.mount("/", StaticFiles(directory=WEB, html=True), name="web")
