@@ -1,0 +1,6 @@
+{
+ "title": "Sign-up and login",
+ "service": "POST /signup \u00b7 POST /login",
+ "file": "app.py",
+ "summary": "Two users (Alice, bob); usernames are matched exactly."
+}

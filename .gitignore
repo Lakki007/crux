@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+runs/
+.env
+deploy/.env
+*.zip
+.DS_Store
+experiment/candidates/
+# local-only working context (not published)
+context/

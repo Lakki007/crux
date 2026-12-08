@@ -1,0 +1,262 @@
+[
+ {
+  "task": "reset",
+  "variant": "vague",
+  "arm": "plain",
+  "candidates": 3,
+  "stable": 3,
+  "unstable": [],
+  "error_steps_first20": 0,
+  "splits": 1,
+  "questions": 1,
+  "confirmations": 0,
+  "status": "converged",
+  "crux_match": 1,
+  "single_match": 0.67,
+  "cosmetic_only_probes": 0,
+  "example_question": [
+   [
+    {
+     "dt": 2000,
+     "method": "POST",
+     "path": "/auth/reset",
+     "json": {
+      "email": "a@x.com"
+     },
+     "params": null,
+     "headers": {
+      "X-Forwarded-For": "1.1.1.1"
+     }
+    },
+    {
+     "dt": 2000,
+     "method": "POST",
+     "path": "/auth/reset",
+     "json": {
+      "email": "a@x.com"
+     },
+     "params": null,
+     "headers": {
+      "X-Forwarded-For": "1.1.1.1"
+     }
+    },
+    {
+     "dt": 60,
+     "method": "POST",
+     "path": "/auth/reset",
+     "json": {
+      "email": "a@x.com"
+     },
+     "params": null,
+     "headers": {
+      "X-Forwarded-For": "1.1.1.1"
+     }
+    },
+    {
+     "dt": 600,
+     "method": "POST",
+     "path": "/auth/reset",
+     "json": {
+      "email": "a@x.com"
+     },
+     "params": null,
+     "headers": {
+      "X-Forwarded-For": "1.1.1.1"
+     }
+    }
+   ],
+   [
+    {
+     "status": 429,
+     "effects": []
+    },
+    {
+     "status": 200,
+     "body.status": "sent",
+     "effects.0.type": "email",
+     "effects.0.to": "a@x.com"
+    }
+   ]
+  ]
+ },
+ {
+  "task": "reset",
+  "variant": "full",
+  "arm": "plain",
+  "candidates": 2,
+  "stable": 2,
+  "unstable": [],
+  "error_steps_first20": 0,
+  "splits": 0,
+  "questions": 0,
+  "confirmations": 0,
+  "status": "converged",
+  "crux_match": 1,
+  "single_match": 1.0,
+  "cosmetic_only_probes": 0,
+  "example_question": null
+ },
+ {
+  "task": "pagination",
+  "variant": "vague",
+  "arm": "plain",
+  "candidates": 3,
+  "stable": 3,
+  "unstable": [],
+  "error_steps_first20": 0,
+  "splits": 1,
+  "questions": 1,
+  "confirmations": 2,
+  "status": "converged",
+  "crux_match": 1,
+  "single_match": 0.67,
+  "cosmetic_only_probes": 0,
+  "example_question": [
+   [
+    {
+     "dt": 1,
+     "method": "GET",
+     "path": "/notes",
+     "json": null,
+     "params": {
+      "page": 0,
+      "size": 51
+     },
+     "headers": null
+    }
+   ],
+   [
+    {
+     "status": 422,
+     "effects": []
+    },
+    {
+     "status": 200,
+     "body.0.id": 1,
+     "body.0.text": "note 1",
+     "body.1.id": 2,
+     "body.1.text": "note 2",
+     "body.2.id": 3,
+     "body.2.text": "note 3",
+     "body.3.id": 4,
+     "body.3.text": "note 4",
+     "body.4.id": 5,
+     "body.4.text": "note 5",
+     "body.5.id": 6,
+     "body.5.text": "note 6",
+     "body.6.id": 7,
+     "body.6.text": "note 7",
+     "body.7.id": 8,
+     "body.7.text": "note 8",
+     "body.8.id": 9,
+     "body.8.text": "note 9",
+     "body.9.id": 10,
+     "body.9.text": "note 10",
+     "body.10.id": 11,
+     "body.10.text": "note 11",
+     "body.11.id": 12,
+     "body.11.text": "note 12",
+     "body.12.id": 13,
+     "body.12.text": "note 13",
+     "body.13.id": 14,
+     "body.13.text": "note 14",
+     "body.14.id": 15,
+     "body.14.text": "note 15",
+     "body.15.id": 16,
+     "body.15.text": "note 16",
+     "body.16.id": 17,
+     "body.16.text": "note 17",
+     "body.17.id": 18,
+     "body.17.text": "note 18",
+     "body.18.id": 19,
+     "body.18.text": "note 19",
+     "body.19.id": 20,
+     "body.19.text": "note 20",
+     "body.20.id": 21,
+     "body.20.text": "note 21",
+     "body.21.id": 22,
+     "body.21.text": "note 22",
+     "body.22.id": 23,
+     "body.22.text": "note 23",
+     "effects": []
+    }
+   ]
+  ]
+ },
+ {
+  "task": "pagination",
+  "variant": "full",
+  "arm": "plain",
+  "candidates": 2,
+  "stable": 2,
+  "unstable": [],
+  "error_steps_first20": 0,
+  "splits": 0,
+  "questions": 0,
+  "confirmations": 0,
+  "status": "converged",
+  "crux_match": 1,
+  "single_match": 1.0,
+  "cosmetic_only_probes": 0,
+  "example_question": null
+ },
+ {
+  "task": "usernames",
+  "variant": "vague",
+  "arm": "plain",
+  "candidates": 3,
+  "stable": 3,
+  "unstable": [],
+  "error_steps_first20": 0,
+  "splits": 1,
+  "questions": 1,
+  "confirmations": 1,
+  "status": "converged",
+  "crux_match": 1,
+  "single_match": 0.67,
+  "cosmetic_only_probes": 0,
+  "example_question": [
+   [
+    {
+     "dt": 1,
+     "method": "POST",
+     "path": "/signup",
+     "json": {
+      "username": "Bob",
+      "password": "pw2"
+     },
+     "params": null,
+     "headers": null
+    }
+   ],
+   [
+    {
+     "status": 409,
+     "effects": []
+    },
+    {
+     "status": 201,
+     "body.username": "Bob",
+     "effects": []
+    }
+   ]
+  ]
+ },
+ {
+  "task": "usernames",
+  "variant": "full",
+  "arm": "plain",
+  "candidates": 2,
+  "stable": 2,
+  "unstable": [],
+  "error_steps_first20": 0,
+  "splits": 0,
+  "questions": 0,
+  "confirmations": 0,
+  "status": "converged",
+  "crux_match": 1,
+  "single_match": 1.0,
+  "cosmetic_only_probes": 0,
+  "example_question": null
+ }
+]

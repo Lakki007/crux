@@ -1,0 +1,1 @@
+Rate-limit POST /auth/reset: at most 3 requests per email address per rolling hour. The 4th and later requests in that hour return 429 and send no email. Requests for unknown emails keep their current behaviour (404).

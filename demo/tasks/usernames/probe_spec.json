@@ -1,0 +1,71 @@
+{
+ "endpoints": [
+  {
+   "method": "POST",
+   "path": "/signup",
+   "json": {
+    "username": {
+     "choice": [
+      "Alice",
+      "alice",
+      "ALICE",
+      "bob",
+      "Bob",
+      " alice",
+      "carol",
+      "Carol"
+     ]
+    },
+    "password": {
+     "choice": [
+      "pw1",
+      "pw2",
+      "pw3",
+      "PW1"
+     ]
+    }
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/login",
+   "json": {
+    "username": {
+     "choice": [
+      "Alice",
+      "alice",
+      "ALICE",
+      "bob",
+      "Bob",
+      " alice",
+      "carol",
+      "Carol"
+     ]
+    },
+    "password": {
+     "choice": [
+      "pw1",
+      "pw2",
+      "pw3",
+      "PW1"
+     ]
+    }
+   },
+   "weight": 2
+  }
+ ],
+ "dt_choices": [
+  1
+ ],
+ "max_len": 5,
+ "n": 250,
+ "seed": 13,
+ "cosmetic": [
+  "body.detail"
+ ],
+ "strict": [
+  "status",
+  "body.username",
+  "error"
+ ]
+}

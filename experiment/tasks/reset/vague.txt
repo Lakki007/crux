@@ -1,0 +1,1 @@
+Add rate limiting to password reset so attackers can't spam reset emails.

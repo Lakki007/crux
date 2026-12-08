@@ -1,0 +1,21 @@
+# Every push to main deploys Crux to https://crux.lakki.space.
+# The job runs on the home server's self-hosted runner (label "crux"): it builds the image, runs the test
+# suite inside it, waits until nobody is mid-run, swaps the container and rolls back if it isn't healthy.
+# Public repo: only pushes to main (yours) deploy. Outside pull requests never run here without your approval
+# (set by deploy/bootstrap.sh); never approve a workflow run from a pull request you haven't read.
+name: deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: deploy-crux
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: [self-hosted, crux]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build, test, deploy
+        run: bash deploy/redeploy.sh "${GITHUB_SHA::7}"

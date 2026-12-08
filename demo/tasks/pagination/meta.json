@@ -1,0 +1,6 @@
+{
+ "title": "Notes list",
+ "service": "GET /notes",
+ "file": "app.py",
+ "summary": "Returns all 23 notes as one list."
+}

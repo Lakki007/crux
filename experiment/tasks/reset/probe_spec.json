@@ -1,0 +1,45 @@
+{
+ "endpoints": [
+  {
+   "method": "POST",
+   "path": "/auth/reset",
+   "json": {
+    "email": {
+     "choice": [
+      "a@x.com",
+      "b@x.com",
+      "ghost@x.com"
+     ]
+    }
+   },
+   "headers": {
+    "X-Forwarded-For": {
+     "choice": [
+      "1.1.1.1",
+      "2.2.2.2"
+     ]
+    }
+   }
+  }
+ ],
+ "dt_choices": [
+  1,
+  60,
+  600,
+  2000,
+  4000
+ ],
+ "max_len": 7,
+ "n": 250,
+ "seed": 11,
+ "cosmetic": [
+  "body.detail"
+ ],
+ "strict": [
+  "status",
+  "effects",
+  "effects.*.type",
+  "effects.*.to",
+  "error"
+ ]
+}

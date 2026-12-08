@@ -1,0 +1,48 @@
+{
+ "endpoints": [
+  {
+   "method": "GET",
+   "path": "/notes",
+   "params": {
+    "page": {
+     "choice": [
+      null,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      5,
+      "x"
+     ]
+    },
+    "size": {
+     "choice": [
+      null,
+      0,
+      1,
+      5,
+      10,
+      50,
+      51,
+      100
+     ]
+    }
+   }
+  }
+ ],
+ "dt_choices": [
+  1
+ ],
+ "max_len": 2,
+ "n": 200,
+ "seed": 12,
+ "cosmetic": [
+  "body.detail*"
+ ],
+ "strict": [
+  "status",
+  "body*",
+  "error"
+ ]
+}

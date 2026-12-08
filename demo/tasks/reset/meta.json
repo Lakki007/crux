@@ -1,0 +1,6 @@
+{
+ "title": "Password reset",
+ "service": "POST /auth/reset",
+ "file": "app.py",
+ "summary": "Sends a reset email to a known account; unknown emails get 404."
+}
