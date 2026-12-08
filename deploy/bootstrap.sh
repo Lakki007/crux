@@ -45,11 +45,19 @@ else
   read -r -p "  Press Enter once it's set… " _
 fi
 
+echo "Checking the home server ($server)…"
+if ! ssh -o ConnectTimeout=10 "$server" true; then
+  echo "Can't reach $server. Open the Tailscale app on this Mac and make sure it's connected (tailscale status),"
+  echo "or use the server's Tailscale IP:  CRUX_SERVER=lakki@100.78.0.28 bash deploy/bootstrap.sh"
+  exit 1
+fi
+
 echo "Setting up the home server…"
 token="$(gh api -X POST "repos/$slug/actions/runners/registration-token" --jq .token)"
-scp -q deploy/server-bootstrap.sh "$server:/tmp/crux-bootstrap.sh"
+# Send the setup script inside the ssh command itself (no scp: Tailscale SSH often rejects it).
+payload="$(base64 < deploy/server-bootstrap.sh | tr -d '\n')"
 # Report the server step's own result (not the clean-up's), and stop if it failed.
-if ! ssh -t "$server" "bash /tmp/crux-bootstrap.sh https://github.com/$slug $token; status=\$?; rm -f /tmp/crux-bootstrap.sh; exit \$status"; then
+if ! ssh -t "$server" "echo $payload | base64 -d > /tmp/crux-bootstrap.sh && bash /tmp/crux-bootstrap.sh https://github.com/$slug $token; status=\$?; rm -f /tmp/crux-bootstrap.sh; exit \$status"; then
   echo "Server setup stopped with an error (see above). Fix it, then run this script again; finished steps are skipped."
   exit 1
 fi
